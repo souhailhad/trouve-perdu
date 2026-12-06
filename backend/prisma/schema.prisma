@@ -1,0 +1,45 @@
+// backend/prisma/schema.prisma
+// Schéma Prisma du projet Trouvé / Perdu (base MySQL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL") // lue dans backend/.env
+}
+
+// Valeurs autorisées (le serveur les revérifiera aussi à l'objectif 4)
+enum ItemType {
+  perdu
+  trouve
+}
+
+enum ItemCategory {
+  electronique
+  document
+  vetement
+  cle
+  autre
+}
+
+enum ItemStatus {
+  actif
+  restitue
+}
+
+model Item {
+  id          Int          @id @default(autoincrement())   // généré par le serveur
+  title       String       @db.VarChar(100)                // 3 à 100 caractères (min contrôlé dans le code)
+  description String       @db.VarChar(500)                // 10 à 500 caractères (min contrôlé dans le code)
+  type        ItemType                                     // perdu | trouve
+  category    ItemCategory                                 // electronique | document | vetement | cle | autre
+  location    String       @db.VarChar(100)                // 3 à 100 caractères (min contrôlé dans le code)
+  eventDate   DateTime     @db.Date                        // date réelle YYYY-MM-DD, jamais future
+  status      ItemStatus   @default(actif)                 // actif à la création, puis restitue
+  createdAt   DateTime     @default(now())                 // date de création (serveur)
+  returnedAt  DateTime?                                    // null au départ, date de restitution ensuite
+
+  @@map("items")
+}
